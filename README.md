@@ -146,14 +146,14 @@ The debug topic is intentionally smaller and is useful when the ESP32 is not con
 
 ## WiFi Connect Time
 
-After ESP32 deep sleep, WiFi has to associate again. Around one second is normal, but DHCP can add extra time. To reduce `wifi_connect_ms`, define a static IP in `secrets.h`:
+After ESP32 deep sleep, WiFi has to associate again. Around one second is normal, but DHCP can add extra time. To reduce `wifi_connect_ms`, define a static IP in `secrets.h` using values that match your own network:
 
 ```cpp
-#define WIFI_STATIC_LOCAL_IP "192.168.1.50"
-#define WIFI_STATIC_GATEWAY "192.168.1.1"
+#define WIFI_STATIC_LOCAL_IP "YOUR_ESP32_STATIC_IP"
+#define WIFI_STATIC_GATEWAY "YOUR_ROUTER_IP"
 #define WIFI_STATIC_SUBNET "255.255.255.0"
-#define WIFI_STATIC_DNS1 "192.168.1.1"
-#define WIFI_STATIC_DNS2 "1.1.1.1"
+#define WIFI_STATIC_DNS1 "YOUR_DNS_SERVER"
+#define WIFI_STATIC_DNS2 "OPTIONAL_SECOND_DNS_SERVER"
 ```
 
 Use an address outside your router's DHCP pool or reserve it in the router. If these values are not defined, the sketch uses DHCP as before.
@@ -181,17 +181,17 @@ OTA checks run only after WiFi and MQTT are connected. The first boot after powe
 
 With the 5-minute sleep interval, that means roughly once per hour.
 
-The sketch first tries MAC-specific files:
+The sketch first tries MAC-specific files on the configured OTA HTTP server:
 
-- `http://192.168.99.3:8082/Updates/TankSensor/<ESP_MAC>.version`
-- `http://192.168.99.3:8082/Updates/TankSensor/<ESP_MAC>.bin`
+- `http://<OTA_HOST>:<OTA_PORT><OTA_BASE_PATH><ESP_MAC>.version`
+- `http://<OTA_HOST>:<OTA_PORT><OTA_BASE_PATH><ESP_MAC>.bin`
 
-The MAC is uppercase and contains no colons, for example `C4DD57EAB624.version`. The `.version` file must contain a positive integer. The sketch compares it with `FIRMWARE_VERSION`; if the remote number is higher, it downloads the matching `.bin` file with ESP32 HTTP OTA and restarts after a successful update.
+The MAC is uppercase and contains no colons, for example `AABBCCDDEEFF.version`. The `.version` file must contain a positive integer. The sketch compares it with `FIRMWARE_VERSION`; if the remote number is higher, it downloads the matching `.bin` file with ESP32 HTTP OTA and restarts after a successful update.
 
 If the MAC-specific version file is not available, the sketch tries fallback files:
 
-- `http://192.168.99.3:8082/Updates/TankSensor/version.txt`
-- `http://192.168.99.3:8082/Updates/TankSensor/firmware.bin`
+- `http://<OTA_HOST>:<OTA_PORT><OTA_BASE_PATH>version.txt`
+- `http://<OTA_HOST>:<OTA_PORT><OTA_BASE_PATH>firmware.bin`
 
 When an update is available, the sketch publishes the `updating` OTA state before downloading the firmware.
 
